@@ -1,0 +1,13 @@
+name: delivery
+version: "1.0.0"
+config-version: 2
+profile: delivery
+models:
+  delivery:
+    +materialized: table
+seeds:
+  delivery:
+    raw_orders:
+      +column_types:
+        placed_day: varchar(10)
+        closed_day: varchar(10)

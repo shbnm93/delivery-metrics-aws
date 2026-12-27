@@ -1,0 +1,12 @@
+.venv*/
+.env*
+__pycache__/
+*.pyc
+*.zip
+build/
+target/
+logs/
+dbt_packages/
+seeds/raw_orders.csv
+.user.yml
+.DS_Store

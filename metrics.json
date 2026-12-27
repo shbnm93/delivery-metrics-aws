@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "timezone": "Europe/Istanbul",
+  "grain": ["business_day", "zone"],
+  "filter": "Highest valid revision per order. Terminal orders only. Inclusive dates.",
+  "metrics": {
+    "placed": ["Demand", "All orders by placement date", "placed", null, 1],
+    "handovers": ["Operations", "Delivered orders by handover date", "handovers", null, 1],
+    "on_time_pct": ["Experience", "Within original quote, by placement date", "on_time", "cohort_delivered", 100],
+    "within_20_pct": ["Operations", "At most 1200 seconds, by placement date", "within_20", "cohort_delivered", 100],
+    "mean_minutes": ["Operations", "Placement to delivery, by placement date", "travel_seconds", "cohort_delivered", 0.016666666666666666],
+    "quote_minutes": ["Experience", "Mean quoted minutes for completed orders by placement date", "quoted_seconds", "cohort_delivered", 0.016666666666666666],
+    "cancel_pct": ["Demand", "Cancellations by placement date", "cancelled", "placed", 100]
+  }
+}
