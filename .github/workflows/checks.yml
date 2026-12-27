@@ -1,0 +1,38 @@
+name: Delivery checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: demo_local_only
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: demo_local_only
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python run.py --seed
+      - run: pip install dbt-postgres==1.9.1 dbt-core==1.10.11
+      - run: dbt build --profiles-dir . --full-refresh
+      - name: Compare every dbt row with SQLite
+        run: |
+          python - <<'PY'
+          import json, os, psycopg2
+          from psycopg2.extras import RealDictCursor
+          with psycopg2.connect(host="localhost", dbname="postgres", user="postgres", password=os.environ["PGPASSWORD"]) as db:
+              with db.cursor(cursor_factory=RealDictCursor) as cur:
+                  cur.execute("select * from delivery_lab.daily order by business_day, zone")
+                  assert cur.fetchall() == json.load(open("build/daily.json"))
+          PY
