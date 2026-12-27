@@ -1,0 +1,62 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Isolated S3 lake and synchronous Lambda for the delivery demo
+Resources:
+  Lake:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: RemoveDemoData
+            Status: Enabled
+            ExpirationInDays: 7
+  Runner:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: DemoObjects
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub ${Lake.Arn}/raw/*
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource:
+                  - !Sub ${Lake.Arn}/curated/*
+                  - !Sub ${Lake.Arn}/audit/*
+  Normalize:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: ingest.handler
+      MemorySize: 512
+      Timeout: 90
+      Code: ../build/ingest.zip
+      Role: !GetAtt Runner.Arn
+      Environment:
+        Variables:
+          BUCKET: !Ref Lake
+Outputs:
+  Bucket:
+    Value: !Ref Lake
+  FunctionName:
+    Value: !Ref Normalize
