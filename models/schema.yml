@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: orders
+    description: Final terminal outcome by source revision, one row per synthetic order.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: zone
+        data_tests: [not_null]
+  - name: daily
+    description: Additive KPI components by Istanbul local date and service zone.
+    columns:
+      - name: business_day
+        data_tests: [not_null]
+      - name: zone
+        data_tests: [not_null]
